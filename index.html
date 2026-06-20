@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大考高中英文 L7-L9 核心字彙庫</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #eff6ff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+        header h1 { color: var(--primary); font-size: 28px; margin-bottom: 10px; }
+        header p { color: var(--text-muted); font-size: 14px; }
+        
+        /* 操控面板 */
+        .control-panel {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+        .search-box i {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .search-box input {
+            width: 100%; padding: 10px 10px 10px 35px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 14px; outline: none; transition: 0.2s;
+        }
+        .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,64,175,0.1); }
+        
+        .filter-buttons { display: flex; gap: 8px; }
+        .filter-btn {
+            padding: 8px 16px; border: 1px solid var(--border); background: white;
+            border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        /* 表格排版 */
+        .table-responsive {
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th { background-color: var(--primary); color: white; font-weight: 600; white-space: nowrap; }
+        
+        .level-badge {
+            padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; text-align: center; display: inline-block;
+        }
+        .level-L7 { background: #dcfce7; color: #15803d; }
+        .level-L8 { background: #fef9c3; color: #a16207; }
+        .level-L9 { background: #fee2e2; color: #b91c1c; }
+        
+        .vocab-word { font-weight: bold; color: #000; font-size: 16px; }
+        .part-of-speech { font-style: italic; color: #64748b; font-size: 13px; }
+        .example-text { font-family: "Segoe UI", sans-serif; color: #334155; line-height: 1.5; }
+        .example-text b { color: #b91c1c; font-weight: 600; }
+        
+        tr.hidden { display: none !important; }
+        tr:hover { background-color: var(--primary-light); }
+
+        /* 手機板最佳化 */
+        @media (max-width: 768px) {
+            th { display: none; }
+            tr { display: block; padding: 15px; border-bottom: 2px solid var(--border); }
+            td { display: block; padding: 5px 0; border: none; }
+            .meta-row { display: flex; gap: 10px; align-items: center; margin-bottom: 5px; }
+            .vocab-word { font-size: 18px; display: block; margin-bottom: 2px; }
+            .example-text { margin-top: 8px; padding-left: 8px; border-left: 3px solid var(--border); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>大考 7、8、9 級核心字彙互動庫</h1>
+        <p>系統化複習架構 • 支援即時搜尋與課別過濾</p>
+    </header>
+
+    <div class="control-panel">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="輸入單字、中文或例句關鍵字...">
+        </div>
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterLevel('all')">全部</button>
+            <button class="filter-btn" onclick="filterLevel('L7')">Level 7</button>
+            <button class="filter-btn" onclick="filterLevel('L8')">Level 8</button>
+            <button class="filter-btn" onclick="filterLevel('L9')">Level 9</button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="vocabTable">
+            <thead>
+                <tr>
+                    <th style="width: 8%; text-align: center;">課別</th>
+                    <th style="width: 20%;">核心單字 / 片語</th>
+                    <th style="width: 10%;">詞性</th>
+                    <th style="width: 22%;">中文解析</th>
+                    <th style="width: 40%;">大考模擬語境例句</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">alternative</span></td><td><span class="part-of-speech">n. / adj.</span></td><td class="ch-cell">選擇；替代的</td><td class="example-text">We have no <b>alternative</b> but to cancel the trip due to the typhoon.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">arrange</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">安排；準備</td><td class="example-text">The secretary will <b>arrange</b> a meeting with the main clients tomorrow.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">arrangement</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">安排；籌備</td><td class="example-text">They made special <b>arrangements</b> for the prominent guest's visit.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">as well as</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">以及；還有</td><td class="example-text">The course covers theoretical physics <b>as well as</b> practical engineering.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">assist</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">協助；幫助</td><td class="example-text">A team of experts was called in to <b>assist</b> with the complex investigation.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">assistance</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">幫助；援助</td><td class="example-text">Technical <b>assistance</b> is available twenty-four hours a day, seven days a week.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">assistant</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">助理；助手</td><td class="example-text">She works as a research <b>assistant</b> in a university chemistry laboratory.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">at present</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">目前；現在</td><td class="example-text">The laboratory is <b>at present</b> conducting tests on the new drone components.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">audience</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">觀眾；聽眾</td><td class="example-text">The singer's incredible performance captivated the entire <b>audience</b>.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">brand</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">品牌</td><td class="example-text">Apple is a globally recognized <b>brand</b> known for its unique innovation.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">broad</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">寬廣的；廣泛的</td><td class="example-text">The new strategy has won <b>broad</b> support from both teachers and parents.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">broaden</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">擴大；拓寬</td><td class="example-text">Traveling abroad can <b>broaden</b> your mind and give you new perspectives.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">broaden one's horizons</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">開闊某人的視野</td><td class="example-text">Reading a variety of books helps students <b>broaden their horizons</b>.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">celebrity</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">名人；明星</td><td class="example-text">The young actress became a national <b>celebrity</b> after her drama aired.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">chase</span></td><td><span class="part-of-speech">v. / n.</span></td><td class="ch-cell">追逐；追趕</td><td class="example-text">The police car began to <b>chase</b> the suspect down the highway.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">collect</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">收集；採集</td><td class="example-text">I like to <b>collect</b> official merchandise and signature photo cards of my favorite stars.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">collection</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">收藏（品）</td><td class="example-text">The museum has a valuable <b>collection</b> of local modern art pieces.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">combination</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">結合；組合</td><td class="example-text">The dish is a delicious <b>combination</b> of traditional and modern flavors.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">combine</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">結合；兼備</td><td class="example-text">This new device manages to <b>combine</b> high performance with low energy use.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">come about</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">發生；產生</td><td class="example-text">Can you explain how this major mistake <b>come about</b> in the report?</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">conference</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">會議；研討會</td><td class="example-text">International experts attended the <b>conference</b> on global climate change.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">constant</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">持續不斷的</td><td class="example-text">He suffers from <b>constant</b> headaches because of high pressure at work.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">constantly</span></td><td><span class="part-of-speech">adv.</span></td><td class="ch-cell">不斷地；時常</td><td class="example-text">The digital tech market is <b>constantly</b> changing with new innovations.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">contain</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">包含；容納</td><td class="example-text">This technical report may <b>contain</b> critical information regarding the system.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">container</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">容器；貨櫃</td><td class="example-text">Food should be kept in an airtight <b>container</b> to keep it fresh.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">cooperate</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">合作；配合</td><td class="example-text">The two major schools decided to <b>cooperate</b> on this research project.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">cooperation</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">合作；協作</td><td class="example-text">This project cannot succeed without the close <b>cooperation</b> of all members.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">curiosity</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">好奇心</td><td class="example-text">Children are full of <b>curiosity</b> about the world around them.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">curious</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">好奇的</td><td class="example-text">I am very <b>curious</b> about how they print highly complex parts using 3D printers.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">edit</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">編輯；剪輯</td><td class="example-text">It took the filmmaker three whole weeks to <b>edit</b> the final video.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">edition</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">版本</td><td class="example-text">The collector managed to find a rare limited <b>edition</b> of the album.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">elder</span></td><td><span class="part-of-speech">adj. / n.</span></td><td class="ch-cell">年長一些的；長者</td><td class="example-text">Out of respect, you should listen to the advice given by your <b>elder</b> sister.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">elderly</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">年老的；年長的</td><td class="example-text">The charity group provides free hot meals for local <b>elderly</b> people.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">event</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">事件；重大活動</td><td class="example-text">The school's annual sports relay is a major <b>event</b> of the semester.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">exchange</span></td><td><span class="part-of-speech">v. / n.</span></td><td class="ch-cell">交換；交流</td><td class="example-text">The two schools plan to <b>exchange</b> students for a month next spring.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">exist</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">生存；存在</td><td class="example-text">Many scientists believe that primitive life could <b>exist</b> on other planets.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">existence</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">存在</td><td class="example-text">The ancient document confirms the historical <b>existence</b> of this kingdom.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">existing</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">現存的；現有的</td><td class="example-text">Under the <b>existing</b> rules, students are not allowed to use phones in class.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">expect</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">期待；預計</td><td class="example-text">Analysts <b>expect</b> that the price of silver will rise steadily next month.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">expectation</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">期待；期望</td><td class="example-text">The student's high math score on the final exam exceeded all <b>expectations</b>.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">fascinate</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">使著迷；吸引</td><td class="example-text">Professional cycling races <b>fascinate</b> millions of sports fans worldwide.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">fascination</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">迷戀；魅力</td><td class="example-text">Her deep <b>fascination</b> with traditional arts led her to study in Tainan.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">feature</span></td><td><span class="part-of-speech">n. / v.</span></td><td class="ch-cell">特色；以...為特色</td><td class="example-text">High water resistance is a key <b>feature</b> of professional outdoor apparel.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">fiction</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">小說；虛構故事</td><td class="example-text">I enjoy reading science <b>fiction</b> that explores the concept of time travel.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">field</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">領域；田野</td><td class="example-text">My father works in the <b>field</b> of electrical engineering and hardware design.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">fierce</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">劇烈的；兇猛的</td><td class="example-text">There is <b>fierce</b> competition among tech firms to develop powerful AI models.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">found</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">創立；興建</td><td class="example-text">The local government plans to <b>found</b> a new science center in Hsinchu.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">foundation</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">基礎；地基</td><td class="example-text">A good mastery of basic algebra lays a solid <b>foundation</b> for competitive math.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">for free</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">免費地</td><td class="example-text">The software can be downloaded <b>for free</b> on its official website.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">general</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">一般的；總體的</td><td class="example-text">There is a <b>general</b> agreement that high-quality gear is needed for river tracing.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">gossip</span></td><td><span class="part-of-speech">n. / v.</span></td><td class="ch-cell">八卦；閒言碎語</td><td class="example-text">You should not waste your valuable time listening to office <b>gossip</b>.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">give...a try</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">嘗試看看</td><td class="example-text">If you are interested in simulated trading, you should definitely <b>give it a try</b>.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">hand out</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">分發；發放</td><td class="example-text">The teacher began to <b>hand out</b> the math tests to the class.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">help (...) out</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">幫忙解決困難</td><td class="example-text">My classmate was kind enough to <b>help me out</b> with the tough chemistry homework.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">image</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">影像；形象</td><td class="example-text">The telescope captured a highly detailed <b>image</b> of a distant galaxy.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">increase</span></td><td><span class="part-of-speech">v. / n.</span></td><td class="ch-cell">增加；提升</td><td class="example-text">Regular physical exercise can significantly <b>increase</b> your overall endurance.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">increasingly</span></td><td><span class="part-of-speech">adv.</span></td><td class="ch-cell">漸增地；越來越</td><td class="example-text">It has become <b>increasingly</b> important for students to master coding skills.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">in the beginning</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">起初；開始時</td><td class="example-text"><b>In the beginning</b>, learning to tune Marlin firmware on a 3D printer can be tough.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">launch</span></td><td><span class="part-of-speech">v. / n.</span></td><td class="ch-cell">發射；發起；推出</td><td class="example-text">The tech company is preparing to <b>launch</b> its latest high-end product line.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">later on</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">稍後；隨後</td><td class="example-text">We planned to visit the art museum first and head to the night market <b>later on</b>.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">method</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">方法；措施</td><td class="example-text">Scientists are developing a more efficient <b>method</b> to recycle solar panels.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">modification</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">修改；調整</td><td class="example-text">Making a slight <b>modification</b> to the printer settings solved the leveling issue.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">modify</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">修改；更改</td><td class="example-text">You may need to <b>modify</b> the firmware configuration to match your custom hardware.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">neighborhood</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">社區；鄰近地區</td><td class="example-text">There are several convenience stores and cafes located in our <b>neighborhood</b>.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">numerous</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">許多的；無數的</td><td class="example-text">The team made <b>numerous</b> attempts before successfully solving the math puzzle.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">occupation</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">職業；佔領</td><td class="example-text">Please state your name, age, and <b>occupation</b> on the application form.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">occupy</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">佔據；忙於</td><td class="example-text">Academic preparation and athletic training <b>occupy</b> most of my daily routine.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">organization</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">組織；機構</td><td class="example-text">The international <b>organization</b> works hard to protect vulnerable groups worldwide.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">organize</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">組織；籌備</td><td class="example-text">The student council is planning to <b>organize</b> a cycling tour this summer.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">organizer</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">籌辦者；主辦單位</td><td class="example-text">The <b>organizers</b> of the triathlon race provided water stations along the route.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">origin</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">起源；出身</td><td class="example-text">The true <b>origin</b> of this traditional festival is still debated by historians.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">original</span></td><td><span class="part-of-speech">adj. / n.</span></td><td class="ch-cell">原創的；原本的</td><td class="example-text">The <b>original</b> plan was to travel to Iceland, but we chose Chengdu instead.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">originate</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">源自；創始</td><td class="example-text">This famous style of classical music is believed to <b>originate</b> in Vienna.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">philosophy</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">哲學；人生觀</td><td class="example-text">His personal <b>philosophy</b> is to maintain a healthy balance between work and play.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">play a/an... role (in)</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">在...中扮演...角色</td><td class="example-text">High-performance gear <b>plays a crucial role in</b> ensuring safety during high-altitude travel.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">range</span></td><td><span class="part-of-speech">n. / v.</span></td><td class="ch-cell">範圍；變動</td><td class="example-text">Prices for technical outdoor jackets usually <b>range</b> from three to eight thousand dollars.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">relax</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">放鬆；休息</td><td class="example-text">Listening to some soft music is an excellent way to <b>relax</b> after a stressful exam.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">release</span></td><td><span class="part-of-speech">v. / n.</span></td><td class="ch-cell">釋放；發行</td><td class="example-text">The studio announced that it will <b>release</b> the highly anticipated movie this Friday.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">reveal</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">透露；展現</td><td class="example-text">The annual financial report will <b>reveal</b> whether the company made a profit.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">seek</span></td><td><span class="part-of-speech">v.</span></td><td class="ch-cell">尋找；尋求</td><td class="example-text">Students who face academic difficulties should <b>seek</b> help from their teachers.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">series</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">系列；連續</td><td class="example-text">The local television station is currently airing a popular drama <b>series</b>.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">shelter</span></td><td><span class="part-of-speech">n. / v.</span></td><td class="ch-cell">庇護（所）；掩蔽</td><td class="example-text">The hikers managed to find a temporary rock <b>shelter</b> during the sudden storm.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">spirit</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">精神；靈魂</td><td class="example-text">Although they didn't win the relay race, their team <b>spirit</b> was highly praised.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">spiritual</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">心靈的；精神上的</td><td class="example-text">Reading inspirational books can provide great <b>spiritual</b> comfort during tough times.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">standard</span></td><td><span class="part-of-speech">n. / adj.</span></td><td class="ch-cell">標準（的）；規範的</td><td class="example-text">This technical component fully complies with the safety <b>standards</b> of the industry.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">technological</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">技術的；科技的</td><td class="example-text">Rapid <b>technological</b> progress has transformed the way people communicate daily.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">technology</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">科技；技術</td><td class="example-text">Advanced <b>technology</b> has made full-color 3D printing more affordable for creators.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">temporary</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">暫時的；臨時的</td><td class="example-text">The road was closed for <b>temporary</b> repairs after the heavy rain caused a landslide.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">take on</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">承擔（工作）；呈現</td><td class="example-text">Our team is ready to <b>take on</b> the challenge of the upcoming regional math competition.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">take part in</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">參加；參與</td><td class="example-text">More than three hundred students signed up to <b>take part in</b> the school marathon.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">take place</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">舉行；發生</td><td class="example-text">The international cycling tournament is scheduled to <b>take place</b> in Hsinchu next May.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">think up</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">想出（主意等）</td><td class="example-text">The creative advertising team managed to <b>think up</b> a brilliant slogan for the brand.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">too...to...</span></td><td><span class="part-of-speech">phr.</span></td><td class="ch-cell">太...以致於不能...</td><td class="example-text">The mathematical question is <b>too</b> complicated for a middle school student <b>to</b> solve.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">usage</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">用法；使用量</td><td class="example-text">Dictionary entries often provide clear examples to illustrate word <b>usage</b>.</td></tr>
+                <tr data-level="L8"><td style="text-align: center;"><span class="level-badge level-L8">L8</span></td><td><span class="vocab-word">vehicle</span></td><td><span class="part-of-speech">n.</span></td><td class="ch-cell">車輛；交通工具</td><td class="example-text">An electric bicycle is an eco-friendly <b>vehicle</b> ideal for daily urban commuting.</td></tr>
+                <tr data-level="L9"><td style="text-align: center;"><span class="level-badge level-L9">L9</span></td><td><span class="vocab-word">widespread</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">廣泛的；普遍的</td><td class="example-text">The new health policy has won <b>widespread</b> approval from the local citizens.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">worth</span></td><td><span class="part-of-speech">adj. / n.</span></td><td class="ch-cell">值得的；價值</td><td class="example-text">This high-quality waterproof backpack is definitely <b>worth</b> the expensive price.</td></tr>
+                <tr data-level="L7"><td style="text-align: center;"><span class="level-badge level-L7">L7</span></td><td><span class="vocab-word">worthy</span></td><td><span class="part-of-speech">adj.</span></td><td class="ch-cell">值得的；配得上...的</td><td class="example-text">Her dedication to environmental protection is highly <b>worthy</b> of our deep respect.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let currentLevel = 'all';
+    const searchInput = document.getElementById('searchInput');
+    const tableRows = document.querySelectorAll('#vocabTable tbody tr');
+
+    // 即時搜尋監聽
+    searchInput.addEventListener('input', applyFilters);
+
+    // 課別按鈕切換
+    function filterLevel(level) {
+        currentLevel = level;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.textContent.toLowerCase().includes(level.toLowerCase()) || (level === 'all' && btn.textContent === '全部')) {
+                btn.classList.add('active');
+            }
+        });
+        applyFilters();
+    }
+
+    // 複合式過濾邏輯（搜尋 + 課別按鈕）
+    function applyFilters() {
+        const query = searchInput.value.toLowerCase().trim();
+        
+        tableRows.forEach(row => {
+            const levelMatch = (currentLevel === 'all' || row.getAttribute('data-level') === currentLevel);
+            const textContent = row.textContent.toLowerCase();
+            const searchMatch = textContent.includes(query);
+            
+            if (levelMatch && searchMatch) {
+                row.classList.remove('hidden');
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+    }
+</script>
+</body>
+</html>
